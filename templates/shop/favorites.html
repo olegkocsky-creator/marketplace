@@ -1,0 +1,21 @@
+{% extends 'shop/base.html' %}
+{% block title %}Избранное — CodexPay{% endblock %}
+{% block content %}
+<h1 class="text-2xl md:text-3xl font-extrabold text-ink-900 mb-5">Избранное</h1>
+{% if favorites %}
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
+  {% for f in favorites %}
+    <div class="animate-fadeUp" style="animation-delay:{% widthratio forloop.counter0 1 40 %}ms">
+      {% include 'shop/_card.html' with p=f.product fav_ids=fav_ids %}
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-3xl shadow-card py-20 text-center">
+  <div class="text-6xl mb-4">💛</div>
+  <p class="text-xl font-bold text-ink-900 mb-1">В избранном пусто</p>
+  <p class="text-ink-400 mb-6">Нажимайте на сердечко у товаров, чтобы сохранить их здесь</p>
+  <a href="{% url 'home' %}" class="inline-block bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-xl font-bold btn-press">В каталог</a>
+</div>
+{% endif %}
+{% endblock %}

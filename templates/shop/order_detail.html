@@ -1,0 +1,54 @@
+{% extends 'shop/base.html' %}
+{% block title %}Заказ #{{ order.id }} — CodexPay{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="bg-gradient-to-br from-brand to-brand-light text-white rounded-3xl p-6 md:p-8 mb-5 relative overflow-hidden animate-scaleIn">
+    <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10"></div>
+    <div class="relative">
+      <div class="text-5xl mb-3">🎉</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold mb-1">Заказ #{{ order.id }} оформлен</h1>
+      <p class="text-white/90">Спасибо за покупку! Мы уже готовим его к отправке.</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-6">
+      <div><div class="text-xs text-ink-400">Статус</div><div class="font-bold text-ink-900">{{ order.get_status_display }}</div></div>
+      <span class="bg-brand-50 text-brand-dark text-sm font-bold px-4 py-1.5 rounded-full">{{ order.get_status_display }}</span>
+    </div>
+    <!-- Progress tracker -->
+    <div class="relative flex justify-between">
+      <div class="absolute top-3 left-0 right-0 h-1 bg-gray-100 rounded-full"></div>
+      <div class="absolute top-3 left-0 h-1 bg-brand rounded-full transition-all" style="width:{{ progress }}%"></div>
+      {% for key, label in tracker %}
+      <div class="relative z-10 flex flex-col items-center flex-1">
+        <div class="w-7 h-7 rounded-full grid place-items-center text-xs font-bold {% if key in done_steps %}bg-brand text-white{% else %}bg-gray-100 text-ink-400{% endif %}">{% if key in done_steps %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
+        <span class="mt-2 text-[11px] text-center {% if key in done_steps %}text-ink-900 font-semibold{% else %}text-ink-400{% endif %}">{{ label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-card p-6">
+    <h2 class="font-bold text-ink-900 mb-4">Состав заказа</h2>
+    <div class="space-y-3">
+      {% for i in order.items.all %}
+      <div class="flex gap-3 items-center">
+        <div class="w-14 h-14 rounded-xl overflow-hidden bg-gray-50 shrink-0">{% if i.product.image %}<img src="{{ i.product.image.url }}" class="w-full h-full object-cover">{% endif %}</div>
+        <div class="flex-1"><div class="text-sm font-semibold text-ink-900 line-clamp-1">{{ i.product.name|default:'Товар' }}</div><div class="text-xs text-ink-400">{{ i.quantity }} шт × {{ i.price|floatformat:0 }} ₽</div></div>
+        <div class="font-bold text-ink-900">{{ i.total|floatformat:0 }} ₽</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 pt-4 border-t border-gray-100 space-y-1 text-sm">
+      <div class="text-ink-500">Адрес: <span class="text-ink-900">{{ order.address }}</span></div>
+      <div class="text-ink-500">Дата: <span class="text-ink-900">{{ order.created|date:'d.m.Y H:i' }}</span></div>
+    </div>
+    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+      <span class="font-bold text-ink-900">Итого оплачено</span>
+      <span class="text-2xl font-extrabold text-brand">{{ order.total|floatformat:0 }} ₽</span>
+    </div>
+  </div>
+  <a href="{% url 'profile' %}" class="block text-center text-ink-500 hover:text-brand mt-5 font-medium">← К моим заказам</a>
+</div>
+{% endblock %}

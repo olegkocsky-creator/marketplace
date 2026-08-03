@@ -1,0 +1,64 @@
+{% extends 'shop/base.html' %}
+{% block title %}Корзина — CodexPay{% endblock %}
+{% block content %}
+<h1 class="text-2xl md:text-3xl font-extrabold text-ink-900 mb-5">Корзина</h1>
+{% if items %}
+<div class="grid lg:grid-cols-3 gap-5">
+  <div class="lg:col-span-2 space-y-3">
+    {% for i in items %}
+    <div class="bg-white rounded-2xl shadow-card p-4 flex gap-4 items-center animate-fadeUp">
+      <a href="{% url 'product_detail' i.product.pk %}" class="w-20 h-20 rounded-xl overflow-hidden bg-gray-50 shrink-0">
+        {% if i.product.image %}<img src="{{ i.product.image.url }}" class="w-full h-full object-cover">{% endif %}
+      </a>
+      <div class="flex-1 min-w-0">
+        <a href="{% url 'product_detail' i.product.pk %}" class="font-semibold text-sm text-ink-900 hover:text-brand line-clamp-2">{{ i.product.name }}</a>
+        <div class="text-ink-400 text-xs mt-1">{{ i.product.price|floatformat:0 }} ₽ / шт</div>
+      </div>
+      <form method="post" class="flex items-center bg-gray-100 rounded-xl">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="qty"><input type="hidden" name="item_id" value="{{ i.id }}">
+        <input type="number" name="quantity" value="{{ i.quantity }}" min="1" class="w-14 bg-transparent text-center py-2 font-semibold text-sm focus:outline-none" onchange="this.form.submit()">
+      </form>
+      <div class="font-extrabold text-ink-900 w-24 text-right text-sm">{{ i.total|floatformat:0 }} ₽</div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="item_id" value="{{ i.id }}">
+        <button class="w-9 h-9 grid place-items-center rounded-xl text-ink-400 hover:bg-red-50 hover:text-red-500 transition" aria-label="Удалить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6"/></svg>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-card p-5 h-fit lg:sticky lg:top-24">
+    <h2 class="font-extrabold text-lg text-ink-900 mb-4">Ваш заказ</h2>
+    <form method="post" class="mb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="promo">
+      <label class="block text-xs font-bold uppercase tracking-wide text-ink-400 mb-1.5">Промокод</label>
+      <div class="flex gap-2">
+        <input name="promo" placeholder="Например, WELCOME" value="{{ promo.code|default:'' }}" class="field text-sm flex-1">
+        <button class="bg-ink-900 hover:bg-black text-white px-4 rounded-xl font-semibold text-sm btn-press">OK</button>
+      </div>
+      {% if promo %}<p class="text-xs text-green-600 mt-1.5 font-medium">✓ Применён {{ promo.code }} (−{{ promo.discount_percent }}%)</p>{% endif %}
+    </form>
+    <div class="space-y-2 py-4 border-y border-gray-100 text-sm">
+      <div class="flex justify-between text-ink-500"><span>Товары</span><span class="font-semibold text-ink-900">{{ subtotal|floatformat:0 }} ₽</span></div>
+      {% if discount %}<div class="flex justify-between text-brand"><span>Скидка</span><span class="font-semibold">−{{ discount|floatformat:0 }} ₽</span></div>{% endif %}
+    </div>
+    <div class="flex justify-between items-center py-4">
+      <span class="font-bold text-ink-900">Итого</span>
+      <span class="text-2xl font-extrabold text-ink-900">{{ total|floatformat:0 }} ₽</span>
+    </div>
+    <a href="{% url 'checkout' %}" class="block text-center bg-brand hover:bg-brand-dark text-white py-3.5 rounded-xl font-bold btn-press">Оформить заказ</a>
+  </div>
+</div>
+{% else %}
+<div class="bg-white rounded-3xl shadow-card py-20 text-center">
+  <div class="text-6xl mb-4">🛒</div>
+  <p class="text-xl font-bold text-ink-900 mb-1">Корзина пуста</p>
+  <p class="text-ink-400 mb-6">Добавьте товары из каталога, чтобы оформить заказ</p>
+  <a href="{% url 'home' %}" class="inline-block bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-xl font-bold btn-press">За покупками</a>
+</div>
+{% endif %}
+{% endblock %}

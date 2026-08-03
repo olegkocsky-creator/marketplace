@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CodexPay — маркетплейс{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: { extend: {
+          fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50:'#fff4ec',100:'#ffe4d1',200:'#ffc39e',300:'#ff9d63',400:'#ff7a33',DEFAULT:'#F1690E',600:'#d4560a',700:'#a8430a',light:'#ff8a3d',dark:'#c2540b' },
+            ink: { 900:'#1a1d24',800:'#252a33',700:'#374151',500:'#6b7280',400:'#9ca3af' },
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(26,29,36,.06), 0 1px 2px rgba(26,29,36,.04)',
+            hover: '0 12px 28px rgba(26,29,36,.12), 0 4px 8px rgba(26,29,36,.06)',
+            pop: '0 24px 60px rgba(26,29,36,.22)',
+          },
+          keyframes: {
+            fadeUp: { '0%':{opacity:0,transform:'translateY(12px)'},'100%':{opacity:1,transform:'translateY(0)'} },
+            scaleIn: { '0%':{opacity:0,transform:'scale(.94)'},'100%':{opacity:1,transform:'scale(1)'} },
+            slideIn: { '0%':{transform:'translateX(100%)'},'100%':{transform:'translateX(0)'} },
+            pulseHeart: { '0%,100%':{transform:'scale(1)'},'40%':{transform:'scale(1.35)'} },
+            shimmer: { '100%':{transform:'translateX(100%)'} },
+          },
+          animation: {
+            fadeUp: 'fadeUp .5s cubic-bezier(.2,.8,.2,1) both',
+            scaleIn: 'scaleIn .28s cubic-bezier(.2,.8,.2,1) both',
+            slideIn: 'slideIn .32s cubic-bezier(.2,.8,.2,1) both',
+            pulseHeart: 'pulseHeart .45s ease',
+          },
+        }}
+      }
+    </script>
+    <style>
+      *{-webkit-tap-highlight-color:transparent}
+      body{background:#f2f3f5}
+      ::-webkit-scrollbar{width:10px;height:10px}
+      ::-webkit-scrollbar-thumb{background:#cdd0d6;border-radius:99px;border:2px solid #f2f3f5}
+      ::-webkit-scrollbar-thumb:hover{background:#b3b7bf}
+      .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .card-rise{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+      .card-rise:hover{transform:translateY(-4px)}
+      .btn-press{transition:transform .12s,background-color .18s,box-shadow .18s}
+      .btn-press:active{transform:scale(.96)}
+      .skeleton{background:linear-gradient(90deg,#e8eaed 25%,#f2f3f5 37%,#e8eaed 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite}
+      @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+      input:focus,select:focus,textarea:focus{outline:none;border-color:#F1690E;box-shadow:0 0 0 3px rgba(241,105,14,.14)}
+      .field{width:100%;border:1.5px solid #e2e4e9;border-radius:.75rem;padding:.6rem .85rem;transition:.15s;background:#fff}
+      @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+    </style>
+</head>
+<body class="font-sans text-ink-800 min-h-screen flex flex-col antialiased">
+
+<!-- Toasts -->
+<div id="toast-root" class="fixed top-20 right-5 z-[100] flex flex-col gap-2"></div>
+
+<header class="bg-white/95 backdrop-blur border-b border-gray-100 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 md:gap-5">
+    <a href="{% url 'home' %}" class="flex items-center gap-1.5 shrink-0 group">
+      <span class="grid place-items-center w-9 h-9 rounded-xl bg-brand text-white font-black text-lg shadow-sm group-hover:rotate-6 transition-transform">C</span>
+      <span class="text-2xl font-extrabold tracking-tight hidden sm:block"><span class="text-ink-900">Codex</span><span class="text-brand">Pay</span></span>
+    </a>
+    <form action="{% url 'home' %}" method="get" class="flex-1 flex items-center bg-gray-100 rounded-2xl focus-within:ring-2 focus-within:ring-brand/25 focus-within:bg-white transition">
+      <input name="q" value="{{ q }}" placeholder="Искать товары на CodexPay..."
+             class="flex-1 bg-transparent px-4 py-2.5 text-sm focus:outline-none placeholder:text-ink-400">
+      <button class="m-1 bg-brand hover:bg-brand-dark text-white px-5 py-2 rounded-xl text-sm font-semibold btn-press flex items-center gap-1.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="hidden sm:inline">Найти</span>
+      </button>
+    </form>
+    <nav class="flex items-center gap-1 md:gap-3 text-[11px] font-medium text-ink-500">
+      <a href="{% url 'favorites' %}" id="fav-link" class="relative flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl hover:bg-gray-50 hover:text-brand transition">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        <span>Избранное</span>
+        <span id="fav-badge" class="absolute -top-0.5 right-0 bg-brand text-white text-[10px] font-bold rounded-full min-w-4 h-4 px-1 grid place-items-center {% if not fav_count %}hidden{% endif %}">{{ fav_count }}</span>
+      </a>
+      <a href="{% url 'cart' %}" id="cart-link" class="relative flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl hover:bg-gray-50 hover:text-brand transition">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.7 9.4a2 2 0 0 1-2 1.6H8.5a2 2 0 0 1-2-1.6L4.3 3.8A1 1 0 0 0 3.3 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>
+        <span>Корзина</span>
+        {% if cart_count %}<span id="cart-badge" class="absolute -top-0.5 right-0 bg-brand text-white text-[10px] font-bold rounded-full min-w-4 h-4 px-1 grid place-items-center">{{ cart_count }}</span>{% endif %}
+      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl hover:bg-gray-50 hover:text-brand transition">
+          <span class="grid place-items-center w-[22px] h-[22px] rounded-full bg-brand-100 text-brand-dark font-bold text-xs">{{ user.username|first|upper }}</span>
+          <span class="max-w-16 truncate">{{ user.username }}</span>
+        </a>
+        <a href="{% url 'logout' %}" class="hidden md:grid place-items-center text-ink-400 hover:text-brand px-2 py-1 rounded-xl hover:bg-gray-50 transition" title="Выйти">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="bg-ink-900 text-white px-4 py-2 rounded-xl font-semibold text-sm hover:bg-black btn-press ml-1">Войти</a>
+      {% endif %}
+    </nav>
+  </div>
+  <!-- Category strip -->
+  <div class="border-t border-gray-50 hidden md:block">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center gap-1 text-sm text-ink-500">
+      <a href="{% url 'home' %}" class="flex items-center gap-1.5 font-semibold text-ink-800 bg-gray-100 px-3 py-1.5 rounded-lg hover:bg-brand hover:text-white transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Каталог
+      </a>
+      {% for c in nav_categories %}
+        <a href="?category={{ c.slug }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-100 hover:text-brand transition">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1">
+  {% if messages %}
+    {% for m in messages %}
+      <div class="toast-msg mb-3 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2 animate-fadeUp {% if m.tags == 'error' %}bg-red-50 text-red-700 border border-red-100{% else %}bg-brand-50 text-brand-dark border border-brand-100{% endif %}">
+        {% if m.tags == 'error' %}⚠{% else %}✓{% endif %} {{ m }}
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-ink-900 text-gray-400 py-10 mt-10">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-col md:flex-row justify-between gap-6 pb-8 border-b border-white/10">
+      <div>
+        <div class="flex items-center gap-1.5 mb-3">
+          <span class="grid place-items-center w-8 h-8 rounded-xl bg-brand text-white font-black">C</span>
+          <span class="text-xl font-extrabold text-white">Codex<span class="text-brand">Pay</span></span>
+        </div>
+        <p class="text-sm max-w-xs">Демо-маркетплейс: покупки, отзывы, доставка и оплата в одном месте.</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+        <div><h4 class="text-white font-semibold mb-2">Покупателям</h4><ul class="space-y-1.5"><li><a href="{% url 'home' %}" class="hover:text-brand">Каталог</a></li><li><a href="{% url 'favorites' %}" class="hover:text-brand">Избранное</a></li><li><a href="{% url 'cart' %}" class="hover:text-brand">Корзина</a></li></ul></div>
+        <div><h4 class="text-white font-semibold mb-2">Аккаунт</h4><ul class="space-y-1.5"><li><a href="{% url 'profile' %}" class="hover:text-brand">Профиль</a></li><li><a href="{% url 'login' %}" class="hover:text-brand">Войти</a></li><li><a href="{% url 'register' %}" class="hover:text-brand">Регистрация</a></li></ul></div>
+        <div><h4 class="text-white font-semibold mb-2">Промокоды</h4><ul class="space-y-1.5"><li>CODEX10 · −10%</li><li>WELCOME · −15%</li><li>SALE25 · −25%</li></ul></div>
+      </div>
+    </div>
+    <div class="pt-6 text-xs flex flex-col sm:flex-row justify-between gap-2">
+      <span>© 2026 CodexPay — учебный проект</span>
+      <span>Сделано на Django · Tailwind CSS</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toast(msg, type='ok'){
+    const root=document.getElementById('toast-root');
+    const el=document.createElement('div');
+    el.className='animate-slideIn flex items-center gap-2 px-4 py-3 rounded-xl shadow-pop text-sm font-semibold bg-white border '+(type==='err'?'border-red-100 text-red-600':'border-brand-100 text-ink-800');
+    el.innerHTML=(type==='err'?'⚠':'<span class="text-brand">✓</span>')+' '+msg;
+    root.appendChild(el);
+    setTimeout(()=>{el.style.transition='.4s';el.style.opacity='0';el.style.transform='translateX(20px)';setTimeout(()=>el.remove(),400)},2600);
+  }
+  // auto-dismiss server messages after showing
+  document.querySelectorAll('.toast-msg').forEach(el=>{
+    setTimeout(()=>{el.style.transition='.4s';el.style.opacity='0';el.style.maxHeight='0';el.style.marginBottom='0';el.style.padding='0';setTimeout(()=>el.remove(),400)},3500);
+  });
+</script>
+<!-- Quick-view modal -->
+<div id="qv-backdrop" class="fixed inset-0 bg-ink-900/50 backdrop-blur-sm z-[90] hidden opacity-0 transition-opacity duration-200" onclick="closeQuickView()"></div>
+<div id="qv-modal" class="fixed inset-0 z-[91] hidden items-center justify-center p-4 pointer-events-none">
+  <div id="qv-panel" class="bg-white rounded-3xl shadow-pop max-w-3xl w-full max-h-[90vh] overflow-auto pointer-events-auto animate-scaleIn">
+    <div id="qv-content" class="grid md:grid-cols-2 gap-0"></div>
+  </div>
+</div>
+
+<script>
+const CSRF = '{{ csrf_token }}';
+const isAuth = {% if user.is_authenticated %}true{% else %}false{% endif %};
+
+function post(url){
+  return fetch(url,{method:'POST',headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'}});
+}
+function bumpBadge(sel,val){
+  document.querySelectorAll(sel).forEach(b=>{
+    if(val>0){b.textContent=val;b.classList.remove('hidden');b.classList.add('animate-scaleIn');
+      setTimeout(()=>b.classList.remove('animate-scaleIn'),300);}
+    else b.classList.add('hidden');
+  });
+}
+
+function addToCart(e,pk){
+  e.preventDefault();e.stopPropagation();
+  if(!isAuth){location.href='/login/';return;}
+  const btn=e.currentTarget;btn.disabled=true;
+  post('/api/cart/add/'+pk+'/').then(r=>r.json()).then(d=>{
+    if(d.ok){
+      updateCartBadge(d.cart_count);
+      toast('Добавлено в корзину');
+      btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg> Готово';
+      btn.classList.add('!bg-brand','!text-white');
+      setTimeout(()=>{btn.disabled=false;btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6h15l-1.7 9.4a2 2 0 0 1-2 1.6H8.5a2 2 0 0 1-2-1.6L4.3 3.8A1 1 0 0 0 3.3 3H2"/></svg> В корзину';btn.classList.remove('!bg-brand','!text-white');},1400);
+    }else{btn.disabled=false;}
+  }).catch(()=>{btn.disabled=false;});
+}
+
+function updateCartBadge(count){
+  let badge=document.getElementById('cart-badge');
+  const link=document.getElementById('cart-link');
+  if(!badge && link){
+    badge=document.createElement('span');
+    badge.id='cart-badge';
+    badge.className='absolute -top-0.5 right-0 bg-brand text-white text-[10px] font-bold rounded-full min-w-4 h-4 px-1 grid place-items-center';
+    link.appendChild(badge);
+  }
+  if(badge){badge.textContent=count;badge.classList.add('animate-scaleIn');setTimeout(()=>badge.classList.remove('animate-scaleIn'),300);
+    if(count<=0)badge.remove();}
+}
+
+function toggleFav(e,pk,btn){
+  e.preventDefault();e.stopPropagation();
+  if(!isAuth){location.href='/login/';return;}
+  post('/api/favorite/'+pk+'/').then(r=>r.json()).then(d=>{
+    if(d.ok){
+      const svg=btn.querySelector('svg');
+      if(d.active){btn.classList.add('text-brand');btn.classList.remove('text-ink-400');svg.setAttribute('fill','currentColor');
+        btn.classList.add('animate-pulseHeart');setTimeout(()=>btn.classList.remove('animate-pulseHeart'),450);toast('В избранном');}
+      else{btn.classList.remove('text-brand');btn.classList.add('text-ink-400');svg.setAttribute('fill','none');toast('Убрано из избранного');}
+      bumpBadge('#fav-badge',d.fav_count);
+    }
+  });
+}
+
+function quickView(pk){
+  const bd=document.getElementById('qv-backdrop'),md=document.getElementById('qv-modal'),ct=document.getElementById('qv-content');
+  ct.innerHTML='<div class="aspect-square skeleton"></div><div class="p-6 space-y-3"><div class="h-6 skeleton rounded-lg w-3/4"></div><div class="h-4 skeleton rounded-lg w-1/2"></div><div class="h-10 skeleton rounded-lg w-1/3"></div><div class="h-20 skeleton rounded-lg"></div></div>';
+  bd.classList.remove('hidden');md.classList.remove('hidden');md.classList.add('flex');
+  requestAnimationFrame(()=>bd.classList.remove('opacity-0'));
+  document.body.style.overflow='hidden';
+  fetch('/api/product/'+pk+'/').then(r=>r.json()).then(p=>{
+    const disc=p.discount?`<span class="bg-brand text-white text-xs font-bold px-2 py-1 rounded-lg">−${p.discount}%</span>`:'';
+    const old=p.old_price?`<span class="text-ink-400 line-through text-lg">${p.old_price} ₽</span>`:'';
+    ct.innerHTML=`
+      <div class="relative bg-gray-50 aspect-square">
+        <img src="${p.image}" class="w-full h-full object-cover rounded-l-3xl" alt="">
+        ${p.discount?`<span class="absolute top-3 left-3 bg-brand text-white text-xs font-bold px-2 py-1 rounded-lg">−${p.discount}%</span>`:''}
+      </div>
+      <div class="p-6 flex flex-col">
+        <button onclick="closeQuickView()" class="absolute top-4 right-4 w-9 h-9 grid place-items-center rounded-full bg-white/90 shadow hover:bg-gray-100 text-ink-500 text-xl">&times;</button>
+        <div class="text-xs text-ink-400 mb-1">${p.category}${p.brand?' · '+p.brand:''}</div>
+        <h3 class="text-xl font-bold text-ink-900 leading-snug mb-2">${p.name}</h3>
+        <div class="flex items-center gap-1 text-sm mb-4"><span class="text-brand">★</span><span class="font-semibold">${p.rating}</span><span class="text-ink-400">· ${p.reviews} отзывов</span></div>
+        <div class="flex items-center gap-3 mb-4">${disc}<span class="text-3xl font-extrabold text-ink-900">${p.price} ₽</span>${old}</div>
+        <p class="text-sm text-ink-500 leading-relaxed mb-6 flex-1">${p.description}</p>
+        <div class="flex gap-2">
+          <button onclick="addToCart(event,${p.id})" class="flex-1 bg-brand hover:bg-brand-dark text-white py-3 rounded-xl font-bold btn-press">В корзину</button>
+          <a href="${p.url}" class="px-5 py-3 rounded-xl border-1.5 border-gray-200 font-semibold text-ink-700 hover:border-brand hover:text-brand transition grid place-items-center">Подробнее</a>
+        </div>
+      </div>`;
+  });
+}
+function closeQuickView(){
+  const bd=document.getElementById('qv-backdrop'),md=document.getElementById('qv-modal');
+  bd.classList.add('opacity-0');
+  setTimeout(()=>{bd.classList.add('hidden');md.classList.add('hidden');md.classList.remove('flex');document.body.style.overflow='';},200);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeQuickView();});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

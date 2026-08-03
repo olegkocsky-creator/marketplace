@@ -1,0 +1,29 @@
+{% extends 'shop/base.html' %}
+{% block title %}Вход — CodexPay{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-6 animate-scaleIn">
+  <div class="bg-white rounded-3xl shadow-card p-8">
+    <div class="text-center mb-6">
+      <span class="inline-grid place-items-center w-14 h-14 rounded-2xl bg-brand text-white font-black text-2xl mb-3">C</span>
+      <h1 class="text-2xl font-extrabold text-ink-900">С возвращением!</h1>
+      <p class="text-ink-400 text-sm mt-1">Войдите в аккаунт CodexPay</p>
+    </div>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for f in form %}
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-ink-400 mb-1.5">{{ f.label }}</label>
+          {{ f }}
+        </div>
+      {% endfor %}
+      {% if form.errors %}<div class="bg-red-50 text-red-600 text-sm rounded-xl px-4 py-2.5 border border-red-100">Неверный логин или пароль</div>{% endif %}
+      <button class="w-full bg-brand hover:bg-brand-dark text-white py-3 rounded-xl font-bold btn-press">Войти</button>
+    </form>
+    <p class="text-center text-sm text-ink-400 mt-5">Нет аккаунта? <a href="{% url 'register' %}" class="text-brand font-bold hover:underline">Зарегистрироваться</a></p>
+    <div class="mt-5 pt-5 border-t border-gray-100 text-center text-xs text-ink-400">
+      Демо-вход: <b class="text-ink-700">user</b> / <b class="text-ink-700">user1234</b>
+    </div>
+  </div>
+</div>
+<style>#content input,form input{width:100%;border:1.5px solid #e2e4e9;border-radius:.75rem;padding:.65rem .85rem;transition:.15s}</style>
+{% endblock %}
